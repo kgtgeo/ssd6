@@ -1,0 +1,42 @@
+name: Study Log CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test study totals and input validation
+        run: python -m unittest -v test_study_log.StudyTotalsTests
+
+  lint:
+    name: Ruff lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Ruff
+        run: python -m pip install ruff==0.15.7
+      - name: Check Python files
+        run: python -m ruff check .
+
+  end-to-end:
+    name: End-to-end CLI test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run the CLI with a sample CSV
+        run: python -m unittest -v test_study_log.StudyLogCliTests
